@@ -4,6 +4,7 @@ import { authApi } from "../services/api";
 import { useAuth } from "../context/AuthContext";
 import { getRoleHomePath } from "./RoleDashboard";
 import muLogo from "../assets/mut_logo.png";
+import loginBg from "../assets/mut-login-bg.png";
 
 export default function Login() {
   const navigate = useNavigate();
@@ -58,44 +59,43 @@ export default function Login() {
     try {
       const { data } = await authApi.verifyOtp(username, code);
       goToRoleHome(data);
-      // Do not call setLoading(false) here so the UI doesn't flicker while navigating
     } catch (err) {
       setError(err.response?.data?.detail || "Invalid code.");
       setLoading(false);
     }
   };
 
-  const togglePassword = () => setShowPassword(!showPassword);
+  const errorAlert = error && (
+    <div className="mu-alert mu-alert-danger" role="alert">
+      <i className="bi bi-exclamation-triangle" />
+      {error}
+    </div>
+  );
 
   return (
-    <div className="mu-auth-shell">
-      <div className="mu-auth-card">
-        {/* Logo Section */}
-        <div className="mu-auth-logo">
-          <img 
-            src={muLogo} 
-            alt="Muranga University" 
-            className="mu-auth-logo-img"
-          />
-          <h2>Muranga University Of Technology</h2>
-          <p>Student & Staff Portal</p>
-        </div>
+    <div className="mu-login" style={{ "--mu-login-bg": `url(${loginBg})` }}>
+      {/* Mobile branding (on desktop it is part of the background image) */}
+      <div className="mu-login-brand">
+        <img src={muLogo} alt="" />
+        <h1>Murang’a University of Technology</h1>
+        <p>Innovation for Prosperity</p>
+      </div>
 
-        {/* Welcome Message */}
-        <div className="mu-auth-welcome">
-          <h3>Welcome Back</h3>
-          <p>Sign in to access your account portal</p>
-        </div>
+      <main className="mu-login-card">
+        <span className="mu-login-accent" />
+        <h2>Welcome Back</h2>
+        <p className="mu-login-subtitle">Sign in to access your account portal</p>
 
         {step === "credentials" ? (
           <form onSubmit={handleCredentials}>
-            <div className="mu-form-group">
-              <label>Registration / Employee Number</label>
-              <div className="mu-input-icon">
-                <i className="bi bi-person" />
+            <div className="mu-login-field">
+              <i className="bi bi-person-fill" />
+              <label htmlFor="username">Registration / Employee Number</label>
+              <div className="mu-login-control">
                 <input
-                  className="mu-input"
-                  placeholder="e.g. SC211/0530/2022"
+                  id="username"
+                  autoComplete="username"
+                  placeholder="e.g. SC21/10530/2022"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   required
@@ -103,48 +103,43 @@ export default function Login() {
               </div>
             </div>
 
-            <div className="mu-form-group">
-              <label>Password</label>
-              <div className="mu-input-icon">
-                <i className="bi bi-lock" />
+            <div className="mu-login-field">
+              <i className="bi bi-lock-fill" />
+              <label htmlFor="password">Password</label>
+              <div className="mu-login-control">
                 <input
+                  id="password"
                   type={showPassword ? "text" : "password"}
-                  className="mu-input"
+                  autoComplete="current-password"
                   placeholder="Enter your password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
                 />
-                <button 
+                <button
                   type="button"
-                  className="mu-password-toggle"
-                  onClick={togglePassword}
-                  tabIndex="-1"
+                  className="mu-login-eye"
+                  onClick={() => setShowPassword((v) => !v)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
                 >
-                  <i className={`bi ${showPassword ? "bi-eye-slash" : "bi-eye"}`} />
+                  <i className={`bi ${showPassword ? "bi-eye" : "bi-eye-slash"}`} />
                 </button>
               </div>
             </div>
 
-            {error && (
-              <div className="mu-alert mu-alert-danger">
-                <i className="bi bi-exclamation-triangle" />
-                {error}
-              </div>
-            )}
+            {errorAlert}
 
-            <button 
-              className="mu-btn mu-btn-primary mu-btn-block" 
-              disabled={loading}
-              style={{ marginTop: 8 }}
-            >
+            <button className="mu-login-btn" disabled={loading}>
               {loading ? (
                 <>
                   <i className="bi bi-arrow-repeat mu-animate-spin" />
                   Signing in...
                 </>
               ) : (
-                "Sign in"
+                <>
+                  <i className="bi bi-box-arrow-in-right" />
+                  Sign In
+                </>
               )}
             </button>
           </form>
@@ -159,14 +154,17 @@ export default function Login() {
               </p>
             </div>
 
-            <div className="mu-form-group">
-              <label>Verification Code</label>
-              <div className="mu-input-icon">
-                <i className="bi bi-pin" />
+            <div className="mu-login-field">
+              <i className="bi bi-shield-check" />
+              <label htmlFor="code">Verification Code</label>
+              <div className="mu-login-control">
                 <input
-                  className="mu-input mu-otp-input"
+                  id="code"
+                  className="mu-otp-input"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
                   maxLength={6}
-                  placeholder="Enter 6-digit code"
+                  placeholder="6-digit code"
                   value={code}
                   onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
                   required
@@ -174,48 +172,29 @@ export default function Login() {
               </div>
             </div>
 
-            {error && (
-              <div className="mu-alert mu-alert-danger">
-                <i className="bi bi-exclamation-triangle" />
-                {error}
-              </div>
-            )}
+            {errorAlert}
 
-            <button 
-              className="mu-btn mu-btn-primary mu-btn-block" 
-              disabled={loading}
-            >
-              {loading ? (
-                <>
-                  <i className="bi bi-arrow-repeat mu-animate-spin" />
-                  Verifying...
-                </>
-              ) : (
-                "Verify & continue"
-              )}
+            <button className="mu-login-btn" disabled={loading}>
+              {loading ? "Verifying..." : "Verify & continue"}
             </button>
-
-            <button 
+            <button
               type="button"
-              className="mu-btn mu-btn-outline mu-btn-block"
-              style={{ marginTop: 8 }}
+              className="mu-login-back"
               onClick={() => {
                 setStep("credentials");
                 setError("");
                 setCode("");
               }}
             >
-              <i className="bi bi-arrow-left" />
-              Back to login
+              <i className="bi bi-arrow-left" /> Back to login
             </button>
           </form>
         )}
 
-        {/* Footer */}
-        <div className="mu-auth-footer">
-          <span>© 2026 InnovationHub Software Ltd</span>
-        </div>
-      </div>
+        <footer className="mu-login-footer">
+          © 2026 Murang’a University of Technology. All Rights Reserved.
+        </footer>
+      </main>
     </div>
   );
 }
