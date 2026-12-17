@@ -411,7 +411,7 @@ export default function Sidebar({ mobileOpen, onClose }) {
             <i className="bi bi-mortarboard-fill" style={{ fontSize: '1.5rem', color: '#ffffff' }} />
           </div>
           <div>
-            <div className="mu-brand-text">Muranga Portal</div>
+            <div className="mu-brand-text">Masomo Portal</div>
             <div className="mu-brand-sub">University ERP</div>
           </div>
         </div>
