@@ -19,16 +19,20 @@ Place this file at:  portal_api/management/commands/seed_data.py
 (Django requires empty __init__.py files in both
  portal_api/management/ and portal_api/management/commands/.)
 
-    python manage.py seed_data              # idempotent, safe to re-run
-    python manage.py seed_data --flush       # wipe previously seeded data first
+    python manage.py seed_data
+
+WARNING: every run FIRST DELETES ALL DATA IN THE DATABASE (including
+superusers), then seeds from scratch. Never run it against a database
+whose data you need to keep.
 
 Every seeded user gets the password below (they'll be forced to change
 it on first login, since User.must_change_password defaults to True).
 """
 import random
-from datetime import date, time, timedelta
+from datetime import date, time
 from decimal import Decimal
 
+from django.core.management import call_command
 from django.core.management.base import BaseCommand
 from django.db import transaction
 from django.utils import timezone
@@ -37,13 +41,12 @@ from portal_api.models import (
     User, Faculty, GradingScheme, GradeBand, Department, Programme, Course,
     CurriculumVersion, CurriculumUnit, AcademicYear, Semester, Intake,
     Lecturer, Staff, Student, LecturerUnitAllocation, UnitRegistration,
-    Enrollment, Grade, TranscriptEntry, FeeStructure, Invoice,
+    Enrollment, TranscriptEntry, FeeStructure, Invoice,
     StudentFeeAccount, FeePayment, InvoiceAllocation, HelbBursaryAward,
     Hostel, Room, Bed, HostelBooking, StudentReporting, ClearanceRequest,
-    Timetable, Examination, Notification,
 )
 
-DEMO_PASSWORD = "ChangeMe@2026"
+DEMO_PASSWORD = "password123"
 STUDENTS_PER_COHORT = 5  # per programme, per admission cohort -> ~150 students total
 
 FIRST_NAMES = [
@@ -163,11 +166,8 @@ def rand_phone():
 
 
 class Command(BaseCommand):
-    help = "Seed ~3 academic years of realistic demo data for the Muranga University portal."
-
-    def add_arguments(self, parser):
-        parser.add_argument("--flush", action="store_true",
-                             help="Delete previously seeded data before reseeding.")
+    help = ("DELETES ALL DATABASE DATA, then seeds ~3 academic years of demo data "
+            "for the Muranga University portal.")
 
     def handle(self, *args, **options):
         random.seed(42)
@@ -175,10 +175,11 @@ class Command(BaseCommand):
         self._emp_seq = 1
         self._reg_seq = {}  # programme_code -> sequence counter
 
-        if options["flush"]:
+        # Flush and seed share one transaction, so on PostgreSQL/SQLite a
+        # failed seed rolls back and your previous data is kept.
+        with transaction.atomic():
             self.flush_data()
 
-        with transaction.atomic():
             self.stdout.write("Seeding grading schemes...")
             schemes = self.seed_grading_schemes()
 
@@ -212,21 +213,9 @@ class Command(BaseCommand):
     # CLEANUP
     # ------------------------------------------------------------------
     def flush_data(self):
-        self.stdout.write(self.style.WARNING("Flushing previously seeded data..."))
-        models_in_delete_order = [
-            InvoiceAllocation, FeePayment, Invoice, StudentFeeAccount, HelbBursaryAward,
-            HostelBooking, Bed, Room, Hostel,
-            ClearanceRequest, StudentReporting,
-            TranscriptEntry, Grade, Enrollment, UnitRegistration,
-            Examination, Timetable, LecturerUnitAllocation,
-            Notification, Student, Lecturer, Staff,
-            CurriculumUnit, CurriculumVersion, Course, Programme,
-            GradeBand, GradingScheme, Department, Faculty,
-            Intake, Semester, AcademicYear,
-        ]
-        for model in models_in_delete_order:
-            model.objects.all().delete()
-        User.objects.filter(is_superuser=False).delete()
+        """Empty every Django-managed table, including users and superusers."""
+        self.stdout.write(self.style.WARNING("Flushing ALL data from the database..."))
+        call_command("flush", interactive=False, verbosity=0)
 
     # ------------------------------------------------------------------
     # GRADING SCHEMES
