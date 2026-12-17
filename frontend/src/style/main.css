@@ -5130,3 +5130,24 @@ hr {
 @media (min-width: 993px) and (max-width: 1200px) {
   .mu-login { justify-content: flex-end; }
 }
+
+/* ----- Sidebar brand: Masomo Portal / Cloud University ERP ----- */
+.mu-sidebar-header .mu-brand-text,
+.mu-sidebar-header .mu-brand-sub {
+  font-family: var(--mu-font-heading);
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.mu-sidebar-header .mu-brand-text {
+  font-size: 1.0625rem;
+  color: #ffffff;
+  letter-spacing: -0.01em;
+}
+
+.mu-sidebar-header .mu-brand-sub {
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.85);
+  letter-spacing: 0.01em;
+}
