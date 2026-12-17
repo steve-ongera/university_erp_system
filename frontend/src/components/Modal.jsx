@@ -50,15 +50,18 @@ export default function Modal({
     if (e.button !== 0 || e.target.closest("button")) return;
 
     const rect = modalRef.current.getBoundingClientRect();
+    // Screen pixels per CSS pixel (0.8 when the app is zoomed to 80%)
+    const scale = rect.width / modalRef.current.offsetWidth || 1;
     dragRef.current = {
+      scale,
       startX: e.clientX,
       startY: e.clientY,
       origin: position,
       // Limits that keep the whole modal on screen
-      minX: position.x - rect.left,
-      maxX: position.x + window.innerWidth - rect.right,
-      minY: position.y - rect.top,
-      maxY: position.y + window.innerHeight - rect.bottom,
+      minX: position.x - rect.left / scale,
+      maxX: position.x + (window.innerWidth - rect.right) / scale,
+      minY: position.y - rect.top / scale,
+      maxY: position.y + (window.innerHeight - rect.bottom) / scale,
     };
     e.currentTarget.setPointerCapture(e.pointerId);
   };
@@ -69,8 +72,8 @@ export default function Modal({
 
     const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
     setPosition({
-      x: clamp(drag.origin.x + e.clientX - drag.startX, drag.minX, drag.maxX),
-      y: clamp(drag.origin.y + e.clientY - drag.startY, drag.minY, drag.maxY),
+      x: clamp(drag.origin.x + (e.clientX - drag.startX) / drag.scale, drag.minX, drag.maxX),
+      y: clamp(drag.origin.y + (e.clientY - drag.startY) / drag.scale, drag.minY, drag.maxY),
     });
   };
 

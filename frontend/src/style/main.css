@@ -5151,3 +5151,24 @@ hr {
   color: rgba(255, 255, 255, 0.85);
   letter-spacing: 0.01em;
 }
+
+/* ==========================================================================
+   28. OVERALL APP SCALE (desktop)
+   Change --mu-zoom to 0.9 for slightly larger, or 1 to switch it off.
+   Phones and tablets stay at 100% so text remains readable.
+   ========================================================================== */
+
+:root { --mu-zoom: 1; }
+
+@media (min-width: 993px) {
+  :root { --mu-zoom: 0.8; }
+  html { zoom: var(--mu-zoom); }
+
+  /* Screen-height units shrink with zoom, so scale them back up */
+  body,
+  .mu-app-shell,
+  .mu-main,
+  .mu-auth-shell,
+  .mu-login { min-height: calc(100vh / var(--mu-zoom)); }
+  .mu-modal { max-height: calc(90vh / var(--mu-zoom)); }
+}
